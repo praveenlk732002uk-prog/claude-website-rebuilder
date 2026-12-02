@@ -5,8 +5,11 @@ The left side depends on prospect.json -> website.status:
   missing                        : a panel listing the verified online presence, each item with
                                    the date it was checked (workflow B). No screenshot is faked.
 
+Add --full for the one-page sales card: the same comparison plus the improvements listed in
+prospect.json -> pitch.improvements (each {"title", "detail"}) and a next-step line.
+
 Usage:
-  python scripts/pitch_card.py <prospect.json> <new-site-url> <out.jpg> [--old <url>] [--branding branding.json]
+  python scripts/pitch_card.py <prospect.json> <new-site-url> <out.jpg> [--old <url>] [--branding branding.json] [--full]
 Example:
   python scripts/pitch_card.py prospects/acme/prospect.json http://localhost:4812/index.html prospects/acme/pitch/card.jpg
 """
@@ -39,6 +42,15 @@ h1{font-size:50px;font-weight:700;letter-spacing:-.02em;padding-top:44px}
 .item p{font-size:21px;color:#c5ccd8;margin-top:6px;line-height:1.4}
 .item small{font-size:17px;color:#7d8696;display:block;margin-top:8px}
 .none b{color:#ffb86b}
+.why{margin-top:44px}
+.why h2{font-size:22px;font-weight:600;color:#99a2b3;text-transform:uppercase;letter-spacing:.08em}
+.pts{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:18px}
+.pt{background:#181c25;border:1px solid #2a303c;border-radius:12px;padding:24px 22px}
+.pt i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:19px}
+.pt b{display:block;font-size:23px;line-height:1.2;margin-top:16px}
+.pt p{font-size:18px;line-height:1.45;color:#c5ccd8;margin-top:10px}
+.next{margin-top:28px;font-size:25px;font-weight:600}
+.next span{color:var(--accent)}
 .foot{margin-top:36px;padding-top:22px;border-top:1px solid #2a303c;font-size:19px;color:#7d8696;display:flex;justify-content:space-between;gap:30px}
 """
 
@@ -80,7 +92,15 @@ def stage(shots):
     return f"<div class='stage'><img class='desk' src='{shots[0]}' alt=''><img class='phone' src='{shots[1]}' alt=''></div>"
 
 
-async def main(prospect_path, new_url, out, old_url=None, branding_path=None):
+def improvements(p, br):
+    pts = p.get('pitch', {}).get('improvements', [])
+    if not pts: sys.exit('--full needs pitch.improvements in prospect.json')
+    cards = ''.join(f"<div class='pt'><i>{n}</i><b>{E(x['title'])}</b><p>{E(x['detail'])}</p></div>" for n, x in enumerate(pts[:5], 1))
+    nxt = br.get('card_next_step', '')
+    return f"<div class='why'><h2>What the new design changes</h2><div class='pts'>{cards}</div>" + (f"<p class='next'><span>Next step:</span> {E(nxt)}</p>" if nxt else '') + '</div>'
+
+
+async def main(prospect_path, new_url, out, old_url=None, branding_path=None, full=False):
     p = json.load(open(prospect_path, encoding='utf-8'))
     br = json.load(open(branding_path or os.path.join(HERE, '..', 'branding.json'), encoding='utf-8'))
     status = p['website']['status']
@@ -102,6 +122,7 @@ async def main(prospect_path, new_url, out, old_url=None, branding_path=None):
             doc = f"""<!doctype html><html><head><meta charset='utf-8'><style>:root{{--accent:{br['accent']};--on-accent:{br['on_accent']}}}{CSS}</style></head>
 <body><div id='card'><h1>{E(p['business']['name'])}</h1><p class='sub'>{E(br['card_subtitle'])}</p>
 <div class='cols'><div>{left}</div><div><span class='pill new'>{E(br['label_proposed'])}</span>{stage(new)}</div></div>
+{improvements(p, br) if full else ''}
 <div class='foot'><span>{E(br['card_footer'].replace('{agency}', br['agency_name']))}</span><span>Prepared {date.today().strftime('%-d %b %Y')}</span></div>
 </div></body></html>"""
             pg = await b.new_page(viewport={'width': 1800, 'height': 1000})
@@ -112,10 +133,10 @@ async def main(prospect_path, new_url, out, old_url=None, branding_path=None):
 
 
 if __name__ == '__main__':
-    a = sys.argv[1:]
+    a = [x for x in sys.argv[1:] if x != '--full']
     opt = {}
     for flag in ('--old', '--branding'):
         if flag in a:
             i = a.index(flag); opt[flag] = a[i + 1]; a = a[:i] + a[i + 2:]
     if len(a) < 3: sys.exit(__doc__)
-    asyncio.run(main(a[0], a[1], a[2], opt.get('--old'), opt.get('--branding')))
+    asyncio.run(main(a[0], a[1], a[2], opt.get('--old'), opt.get('--branding'), full='--full' in sys.argv))

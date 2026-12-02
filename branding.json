@@ -6,5 +6,6 @@
   "label_current_site": "Your website today",
   "label_current_presence": "Your online presence today",
   "label_proposed": "Proposed website",
-  "card_footer": "Design concept by {agency}. Not a live website. Placeholder content is marked and needs your confirmation."
+  "card_footer": "Design concept by {agency}. Not a live website. Placeholder content is marked and needs your confirmation.",
+  "card_next_step": "Reply and I will send a private preview you can open on your own phone."
 }

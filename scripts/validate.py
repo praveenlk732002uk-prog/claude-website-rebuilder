@@ -19,7 +19,7 @@ STATUSES = ('outdated', 'broken', 'missing', 'functional', 'unknown')
 CONF = ('verified', 'likely', 'unconfirmed')
 MIN_SEARCHES = 3      # distinct searches before a business may be called website-free
 STALE_DAYS = 60       # evidence older than this needs re-checking
-TRUST = r'review|testimonial|rated|rating|accredit|certified|certificate|award|guarantee|warrant|insured|insurance|qualified|registered|approved|member of|trusted'
+TRUST = r'\b(?:review|testimonial|rated|rating|accredit|certified|certificate|award|guarantee|warrant|insured|insurance|qualified|registered|approved|member of|trusted)'
 errors, warns = [], []
 
 

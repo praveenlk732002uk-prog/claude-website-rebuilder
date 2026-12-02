@@ -43,8 +43,8 @@ Claude stops for your approval before building, before sharing anything, and nev
 | `scripts/alive_check.py` | Domain, certificate and social signals for a site |
 | `scripts/scrape_site.py` | Read the text, links and image list of an existing site |
 | `scripts/validate.py` | Gate: every claim sourced and dated, nothing invented in the demo |
-| `scripts/shoot.py` | Desktop and mobile screenshots plus page checks, scroll video |
-| `scripts/pitch_card.py` | The pitch card (workflow A or B, chosen from the prospect record) |
+| `scripts/shoot.py` | Screenshots at any widths (`--widths 375,390,768,1440`) plus page checks, scroll video |
+| `scripts/pitch_card.py` | Before/after pitch card (workflow A or B); `--full` adds the list of improvements |
 | `scripts/companies_house.py` | Optional company lookup (needs a free API key) |
 | `branding.json` | Agency name, card colour and labels. Override in `branding.local.json` |
 | `examples/brackenfold-roofing/` | A fictional roofer used as the end-to-end test |
@@ -53,7 +53,7 @@ Claude stops for your approval before building, before sharing anything, and nev
 
 - Real prospect data lives in `prospects/`, which is git-ignored. Do not commit it.
 - No invented testimonials, prices, ratings, qualifications or results. Unconfirmed items are visibly marked placeholders.
-- Do not reuse a business's photos or logo without permission.
+- Do not reuse a business's photos or logo without permission. Stock photos must be licensed for commercial use, labelled as stock and recorded in an asset manifest.
 - A `noindex` tag is not privacy. Share demos only with the owner, behind a password where you host them, and only after you decide to.
 
 ## Optional: Companies House
