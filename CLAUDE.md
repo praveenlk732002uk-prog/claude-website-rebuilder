@@ -8,5 +8,6 @@ The workflow is the repository-local skill at `.claude/skills/website-rebuilder/
 - Never invent business facts. Never publish, deploy or contact a business without the user's approval.
 - `examples/brackenfold-roofing/` is a fictional business used as the end-to-end test.
 - Work on a feature branch, not `main`.
+- Every finished build is delivered as a Netlify-ready zip: `bash scripts/netlify_zip.sh <site_dir> <out.zip>`, after the checks pass. Send the zip to the user. Do not deploy it yourself.
 
 Run the end-to-end test: `bash scripts/test_example.sh`

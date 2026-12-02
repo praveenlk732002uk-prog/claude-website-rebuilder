@@ -159,6 +159,16 @@ Write two short files in `prospects/<slug>/`:
 
 The finished package is: `opportunity.md`, the site folder, desktop and mobile screenshots, the pitch card, `message.md`.
 
+### Always package a Netlify-ready zip
+
+Once the checks pass, package every build and send the zip to the user:
+
+```
+bash scripts/netlify_zip.sh prospects/<slug>/site prospects/<slug>/<slug>-netlify.zip
+```
+
+The zip has the pages at the top level and files that keep search engines out. The user uploads it; never deploy it yourself. Each Netlify production deploy costs credits, so only package finished, checked builds.
+
 ## Step 7: Sharing a preview (only after the user approves)
 
 A `noindex` tag does not make a page private. Options, most private first:

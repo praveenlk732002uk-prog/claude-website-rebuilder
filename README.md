@@ -45,6 +45,7 @@ Claude stops for your approval before building, before sharing anything, and nev
 | `scripts/validate.py` | Gate: every claim sourced and dated, nothing invented in the demo |
 | `scripts/shoot.py` | Screenshots at any widths (`--widths 375,390,768,1440`) plus page checks, scroll video |
 | `scripts/pitch_card.py` | Before/after pitch card (workflow A or B); `--full` adds the list of improvements |
+| `scripts/netlify_zip.sh` | Package a checked demo as a Netlify-ready zip |
 | `scripts/companies_house.py` | Optional company lookup (needs a free API key) |
 | `branding.json` | Agency name, card colour and labels. Override in `branding.local.json` |
 | `examples/brackenfold-roofing/` | A fictional roofer used as the end-to-end test |
