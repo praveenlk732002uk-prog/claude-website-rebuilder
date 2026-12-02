@@ -1,0 +1,55 @@
+{
+  "fictional": true,
+  "business": {
+    "name": "Brackenfold Roofing",
+    "trading_names": [],
+    "sector": "High-value home improvement: roofing",
+    "location": "Leeds"
+  },
+  "operating": {
+    "status": "operating",
+    "evidence": [
+      {"claim": "FICTIONAL TEST ENTRY. Existing site answers and lists a phone number.", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "likely"},
+      {"claim": "FICTIONAL TEST ENTRY. Google Business Profile shows recent owner activity.", "source_url": "https://maps.example/brackenfold-roofing", "verified_on": "2026-12-01", "confidence": "likely"}
+    ]
+  },
+  "website": {
+    "status": "outdated",
+    "url": "http://localhost:4811/index.html",
+    "verified_on": "2026-12-01",
+    "summary": "One-page table-layout site, copyright 2011, not usable on a phone.",
+    "issues": [
+      "No mobile layout: text is unreadable on a phone without zooming",
+      "No quote or contact form, phone number is not tappable",
+      "Copyright notice says 2011 and the page says best viewed in Internet Explorer at 800 x 600",
+      "Menu links all point back to the same page, there is no gallery or services detail",
+      "No HTTPS (not applicable to the local test fixture, noted for real sites)"
+    ],
+    "searches": []
+  },
+  "presence": [
+    {"type": "Website", "summary": "FICTIONAL. Single dated page with phone, email and a services table.", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"type": "Google Business Profile", "summary": "FICTIONAL. Listing with phone number and opening hours. Links to the dated site.", "source_url": "https://maps.example/brackenfold-roofing", "verified_on": "2026-12-01", "confidence": "likely"},
+    {"type": "Facebook page", "summary": "FICTIONAL. Page with job photos, most recent post last month.", "source_url": "https://social.example/brackenfoldroofing", "verified_on": "2026-12-01", "confidence": "likely"}
+  ],
+  "opportunity": {
+    "customer_action": "Request a free roofing quote (or call for an emergency repair) straight from a phone",
+    "why_it_matters": "Roofing jobs are high value and most searches for a roofer happen on a phone, often during a leak. The current site cannot be read on a phone and offers no way to ask for a quote.",
+    "demand_signals": [
+      {"claim": "FICTIONAL. The site advertises free quotes and 24 hour call-out, so they are actively seeking enquiries.", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"}
+    ]
+  },
+  "facts": [
+    {"key": "name", "value": "Brackenfold Roofing", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"key": "phone", "value": "0113 496 0147", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"key": "email", "value": "info@brackenfold-roofing.example", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"key": "address", "value": "Unit 4, Example Trading Estate, Leeds LS99 9ZZ", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"key": "established", "value": "Established 1998, family run", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"key": "services", "value": "Slate and tile re-roofs; roof repairs; flat roofing (felt and rubber); chimney repairs and repointing; guttering, fascias and soffits; leadwork", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"key": "customers", "value": "Domestic and commercial customers", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"key": "areas", "value": "Leeds, Headingley, Roundhay, Horsforth, Pudsey, Morley", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"key": "quotes", "value": "Free no obligation quotes", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"key": "emergency", "value": "24 hour emergency call out", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "verified"},
+    {"key": "guarantee_claim", "value": "Old site says: All work guaranteed. No terms given, so the demo shows this only as a placeholder.", "source_url": "http://localhost:4811/index.html", "verified_on": "2026-12-01", "confidence": "unconfirmed"}
+  ]
+}

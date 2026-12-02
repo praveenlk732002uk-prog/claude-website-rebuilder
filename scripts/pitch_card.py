@@ -1,91 +1,121 @@
-"""Owner-facing BEFORE / AFTER pitch card: desktop and phone views of the old site vs the new one.
+"""Owner-facing pitch card: where the business is online today vs the proposed website.
+
+The left side depends on prospect.json -> website.status:
+  outdated / broken / functional : a real screenshot of the current site (workflow A).
+  missing                        : a panel listing the verified online presence, each item with
+                                   the date it was checked (workflow B). No screenshot is faked.
 
 Usage:
-  python pitch_card.py <old-url> <new-url> "<Business name>" <out.jpg> [--lang th|en] [--accent "#hex"]
+  python scripts/pitch_card.py <prospect.json> <new-site-url> <out.jpg> [--old <url>] [--branding branding.json]
 Example:
-  python pitch_card.py https://old-site.example.com/ http://localhost:4812/ "Example Dental Clinic" card.jpg --lang en --accent "#1AAE9F"
-Set CHROME_PATH to use an existing Chromium. Needs: playwright, pillow.
+  python scripts/pitch_card.py prospects/acme/prospect.json http://localhost:4812/index.html prospects/acme/pitch/card.jpg
 """
-import asyncio, os, sys
+import asyncio, base64, html, json, os, sys, tempfile
+from datetime import date
 from playwright.async_api import async_playwright
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from _common import launch_kwargs, dismiss_cookies
 
-LABELS = {
-    'th': ('เว็บไซต์ปัจจุบัน', 'เว็บไซต์ใหม่', 'ตัวอย่างเว็บไซต์ใหม่ ที่ออกแบบให้คุณโดยเฉพาะ  ·  บนคอมพิวเตอร์และมือถือ'),
-    'en': ('Your website today', 'Your new website', 'A new website preview, made for you  ·  on a computer and on a phone'),
-}
+HERE = os.path.dirname(os.path.abspath(__file__))
+E = html.escape
+
+CSS = """
+*{box-sizing:border-box;margin:0}
+body{width:1800px;font-family:'Inter','Liberation Sans','DejaVu Sans',Arial,sans-serif;background:#0f1218;color:#fff}
+#card{padding:0 70px 44px;border-top:8px solid var(--accent)}
+h1{font-size:50px;font-weight:700;letter-spacing:-.02em;padding-top:44px}
+.sub{font-size:24px;color:#99a2b3;margin-top:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin-top:40px;align-items:start}
+.pill{display:inline-block;font-size:24px;font-weight:600;padding:9px 24px;border-radius:999px;background:#454c5a}
+.pill.new{background:var(--accent);color:var(--on-accent)}
+.stage{position:relative;margin-top:24px;padding-bottom:150px}
+.desk{width:100%;display:block;border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.phone{position:absolute;right:22px;bottom:0;width:232px;height:470px;object-fit:cover;object-position:top;
+  border:7px solid #fff;border-radius:30px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.presence{margin-top:24px;background:#181c25;border:1px solid #2a303c;border-radius:12px;padding:30px 32px;min-height:500px}
+.presence h2{font-size:22px;font-weight:600;color:#99a2b3;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.item{padding:20px 0;border-top:1px solid #2a303c}
+.item:first-of-type{border-top:0}
+.item b{font-size:26px;display:block}
+.item p{font-size:21px;color:#c5ccd8;margin-top:6px;line-height:1.4}
+.item small{font-size:17px;color:#7d8696;display:block;margin-top:8px}
+.none b{color:#ffb86b}
+.foot{margin-top:36px;padding-top:22px;border-top:1px solid #2a303c;font-size:19px;color:#7d8696;display:flex;justify-content:space-between;gap:30px}
+"""
+
+CONFIDENCE = {'verified': 'Checked', 'likely': 'Likely, not fully confirmed', 'unconfirmed': 'Unconfirmed'}
 
 
-async def grab(url, prefix):
-    async with async_playwright() as p:
-        kw = {'executable_path': os.environ['CHROME_PATH']} if os.environ.get('CHROME_PATH') else {}
-        b = await p.chromium.launch(**kw)
-        for name, vp, mob in [('d', {'width': 1440, 'height': 900}, False), ('m', {'width': 390, 'height': 844}, True)]:
-            ctx = await b.new_context(viewport=vp, is_mobile=mob, device_scale_factor=2 if mob else 1)
-            pg = await ctx.new_page()
-            await pg.goto(url, wait_until='load', timeout=60000); await pg.wait_for_timeout(3500)
-            await pg.screenshot(path=f'{prefix}-{name}.png')
-            await ctx.close()
-        await b.close()
-
-
-def font(size, bold=True):
-    for f in (['C:/Windows/Fonts/LeelaUIb.ttf', 'C:/Windows/Fonts/leelawdb.ttf'] if bold else ['C:/Windows/Fonts/LeelawUI.ttf', 'C:/Windows/Fonts/leelawad.ttf']) + \
-             ['/System/Library/Fonts/Supplemental/Thonburi.ttc', '/usr/share/fonts/truetype/noto/NotoSansThai-Bold.ttf']:
-        if os.path.exists(f): return ImageFont.truetype(f, size)
-    return ImageFont.load_default()
-
-
-def framed(img, w, radius, border):
-    img = img.convert('RGB'); img = img.resize((w, int(img.height * w / img.width)), Image.LANCZOS)
-    mask = Image.new('L', img.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, *img.size), radius, fill=255)
-    out = Image.new('RGBA', (img.width + border * 2, img.height + border * 2), (0, 0, 0, 0))
-    ImageDraw.Draw(out).rounded_rectangle((0, 0, *out.size), radius + border, fill=(255, 255, 255, 255) if border else (0, 0, 0, 0))
-    out.paste(img, (border, border), mask)
+async def grab(b, url, prefix):
+    """Desktop + phone viewport screenshots; returns two data URIs."""
+    out = []
+    for name, vp, mob in [('d', {'width': 1440, 'height': 900}, False), ('m', {'width': 390, 'height': 844}, True)]:
+        ctx = await b.new_context(viewport=vp, is_mobile=mob, device_scale_factor=2 if mob else 1)
+        pg = await ctx.new_page()
+        await pg.goto(url, wait_until='load', timeout=60000); await pg.wait_for_timeout(2500)
+        await dismiss_cookies(pg)
+        path = f'{prefix}-{name}.png'
+        await pg.screenshot(path=path); await ctx.close()
+        out.append('data:image/png;base64,' + base64.b64encode(open(path, 'rb').read()).decode())
     return out
 
 
-def shadow(canvas, box, radius):
-    sh = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((box[0] + 6, box[1] + 14, box[2] + 6, box[3] + 14), radius, fill=(0, 0, 0, 90))
-    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
+def fmt_date(iso):
+    try: return date.fromisoformat(iso).strftime('%-d %b %Y')
+    except Exception: return iso or 'date not recorded'
 
 
-def build(name, lang, accent, out):
-    lb = LABELS[lang]
-    W, colw, gap, ytop = 1800, 790, 80, 190
-    x0s = (70, 70 + colw + gap)
-    c = Image.new('RGBA', (W, 1400), (17, 19, 26, 255))
-    d = ImageDraw.Draw(c)
-    d.rectangle((0, 0, W, 8), fill=accent)
-    d.text((70, 44), name, font=font(54), fill='white')
-    d.text((72, 120), lb[2], font=font(26, False), fill=(150, 158, 172))
-    bottom = 0
-    for i, (tag, pre) in enumerate([(lb[0], '_old'), (lb[1], '_new')]):
-        x = x0s[i]
-        pill_col = (70, 76, 90) if i == 0 else accent
-        tw = d.textlength(tag, font=font(28))
-        d.rounded_rectangle((x, ytop, x + tw + 44, ytop + 50), 25, fill=pill_col)
-        d.text((x + 22, ytop + 6), tag, font=font(28), fill='white')
-        desk = framed(Image.open(pre + '-d.png'), colw, 14, 0)
-        dy = ytop + 76
-        shadow(c, (x, dy, x + desk.width, dy + desk.height), 14); c.alpha_composite(desk, (x, dy))
-        phone = framed(Image.open(pre + '-m.png'), 240, 26, 8)
-        phone = phone.crop((0, 0, phone.width, min(phone.height, 520)))
-        px, py = x + colw - phone.width - 24, dy + desk.height - 190
-        shadow(c, (px, py, px + phone.width, py + phone.height), 30); c.alpha_composite(phone, (px, py))
-        bottom = max(bottom, py + phone.height)
-    c = c.crop((0, 0, W, bottom + 60))
-    c.convert('RGB').save(out, quality=90)
+def presence_panel(p):
+    w = p['website']
+    rows = []
+    for it in p.get('presence', []):
+        rows.append(f"<div class='item'><b>{E(it['type'])}</b><p>{E(it['summary'])}</p>"
+                    f"<small>{CONFIDENCE.get(it.get('confidence'), 'Unconfirmed')} · {fmt_date(it.get('verified_on'))}</small></div>")
+    n = len(w.get('searches', []))
+    rows.append(f"<div class='item none'><b>No independent website found</b>"
+                f"<p>{E(w.get('summary', ''))}</p><small>{n} searches recorded · last checked {fmt_date(w.get('verified_on'))}</small></div>")
+    return "<div class='presence'><h2>What customers can find today</h2>" + ''.join(rows) + '</div>'
+
+
+def stage(shots):
+    return f"<div class='stage'><img class='desk' src='{shots[0]}' alt=''><img class='phone' src='{shots[1]}' alt=''></div>"
+
+
+async def main(prospect_path, new_url, out, old_url=None, branding_path=None):
+    p = json.load(open(prospect_path, encoding='utf-8'))
+    br = json.load(open(branding_path or os.path.join(HERE, '..', 'branding.json'), encoding='utf-8'))
+    status = p['website']['status']
+    old_url = old_url or p['website'].get('url')
+    mode_a = status in ('outdated', 'broken', 'functional') and old_url
+    if status == 'unknown':
+        sys.exit('website.status is "unknown": finish the website check before making a pitch card.')
+    if not mode_a and status != 'missing':
+        sys.exit(f'website.status is "{status}" but there is no URL to screenshot.')
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        async with async_playwright() as pw:
+            b = await pw.chromium.launch(**launch_kwargs())
+            new = await grab(b, new_url, os.path.join(tmp, 'new'))
+            if mode_a:
+                left = f"<span class='pill'>{E(br['label_current_site'])}</span>" + stage(await grab(b, old_url, os.path.join(tmp, 'old')))
+            else:
+                left = f"<span class='pill'>{E(br['label_current_presence'])}</span>" + presence_panel(p)
+            doc = f"""<!doctype html><html><head><meta charset='utf-8'><style>:root{{--accent:{br['accent']};--on-accent:{br['on_accent']}}}{CSS}</style></head>
+<body><div id='card'><h1>{E(p['business']['name'])}</h1><p class='sub'>{E(br['card_subtitle'])}</p>
+<div class='cols'><div>{left}</div><div><span class='pill new'>{E(br['label_proposed'])}</span>{stage(new)}</div></div>
+<div class='foot'><span>{E(br['card_footer'].replace('{agency}', br['agency_name']))}</span><span>Prepared {date.today().strftime('%-d %b %Y')}</span></div>
+</div></body></html>"""
+            pg = await b.new_page(viewport={'width': 1800, 'height': 1000})
+            await pg.set_content(doc, wait_until='load')
+            await pg.locator('#card').screenshot(path=out, type='jpeg', quality=90)
+            await b.close()
+    print('saved', out, '(workflow A: current site vs proposed)' if mode_a else '(workflow B: current presence vs proposed)')
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if len(a) < 4: sys.exit(__doc__)
-    old, new, name, out = a[:4]
-    lang = a[a.index('--lang') + 1] if '--lang' in a else 'en'
-    accent = a[a.index('--accent') + 1] if '--accent' in a else '#C9A84C'
-    asyncio.run(grab(old, '_old')); asyncio.run(grab(new, '_new'))
-    build(name, lang, accent, out)
-    for f in ['_old-d.png', '_old-m.png', '_new-d.png', '_new-m.png']: os.remove(f)
-    print('saved', out)
+    opt = {}
+    for flag in ('--old', '--branding'):
+        if flag in a:
+            i = a.index(flag); opt[flag] = a[i + 1]; a = a[:i] + a[i + 2:]
+    if len(a) < 3: sys.exit(__doc__)
+    asyncio.run(main(a[0], a[1], a[2], opt.get('--old'), opt.get('--branding')))

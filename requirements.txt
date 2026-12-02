@@ -1,0 +1,3 @@
+# Pinned. Review the changelog before bumping.
+# Pillow was removed: the pitch card is now rendered by the browser.
+playwright==1.65.3

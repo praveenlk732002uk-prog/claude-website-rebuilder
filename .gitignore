@@ -1,8 +1,18 @@
 __pycache__/
 *.pyc
+
+# Real prospect data never goes into Git (this repository may be public)
+prospects/
 raw/
+
+# Generated output
+out/
 _shots/
 pitch/
 *.webm
-before-after*.jpg
+*.zip
+
+# Credentials and local overrides
 .env
+.env.*
+branding.local.json

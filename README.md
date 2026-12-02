@@ -1,73 +1,65 @@
-# Claude Website Rebuilder
+# Website Rebuilder (UK demo and pitch workflow)
 
-A free Claude Code skill that finds local businesses with ugly, outdated websites and rebuilds them as premium, modern websites, then makes a before/after image you can send the owner.
+A Claude Code skill and a few small scripts for a website design agency: find genuine UK businesses with a weak or missing website, verify the lead with evidence, build a high-quality website demo, and produce a pitch package.
 
-What it does, step by step:
+Fork of [pantheonmarketing/claude-website-rebuilder](https://github.com/pantheonmarketing/claude-website-rebuilder), adapted for UK prospecting with stricter evidence and no-invention rules.
 
-1. **Finds prospects:** searches for businesses in your niche and city and scores their websites for how outdated they look.
-2. **Checks they are alive:** Google Maps reviews, owner posts, domain and SSL dates, so you only build for busy businesses.
-3. **Harvests their real content:** services, phone numbers, address and photos from the old site.
-4. **Makes AI hero images** where their own photos fall short.
-5. **Builds a 4-page site:** home, services, portfolio or team, contact, with animations, mobile layout and click-to-call.
-6. **Checks its own work:** desktop and mobile screenshots, no sideways scrolling, no console errors.
-7. **Makes the pitch:** a BEFORE / AFTER card showing their old site next to the new one, on a computer and a phone.
+## Two workflows
 
-## Install
+- **A. Outdated website:** a genuine redesign, with a pitch card showing the current site next to the proposed one.
+- **B. No independent website:** a new concept, with a pitch card showing the verified current online presence next to the proposed site. No "before" screenshot is faked.
 
-You need [Claude Code](https://claude.com/claude-code) and Python 3.
+## Setup
 
 ```bash
-git clone https://github.com/pantheonmarketing/claude-website-rebuilder.git
-cd claude-website-rebuilder
-pip install playwright pillow
-playwright install chromium
+bash scripts/setup.sh
 ```
 
-Add the skill to Claude Code:
+Installs the pinned Python package (`requirements.txt`) and reuses an existing Chromium (the one pre-installed in Claude Code on the web, or `CHROME_PATH`). Run it at the start of each new cloud session.
+
+Check everything works with the fictional example:
 
 ```bash
-# macOS / Linux
-mkdir -p ~/.claude/skills && cp -r skills/website-rebuilder ~/.claude/skills/
-```
-
-```powershell
-# Windows (PowerShell)
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse skills\website-rebuilder "$HOME\.claude\skills\"
+bash scripts/test_example.sh
 ```
 
 ## Use it
 
-Open Claude Code **inside this folder** (so it can run the scripts) and say:
+Open Claude Code in this repository. The skill in `.claude/skills/website-rebuilder/` loads automatically. Then, for example:
 
-> Use the website-rebuilder skill: find an ugly old website for a dental clinic in Austin and rebuild it.
+> Find one strong prospect: a roofer in Leeds with an outdated website. Show me the evidence before building.
 
-Or, if you already have a business in mind:
+> Check whether <business name>, Leeds really has no website.
 
-> Use the website-rebuilder skill on https://their-old-site.com
-
-Claude will show you the best prospect first and only build after you say yes.
+Claude stops for your approval before building, before sharing anything, and never contacts a business.
 
 ## What's in here
 
 | Path | What |
 |---|---|
-| `skills/website-rebuilder/SKILL.md` | The skill: find, check, harvest, build, verify, pitch |
-| `scripts/score_sites.py` | Score a list of URLs for how outdated they look |
-| `scripts/alive_check.py` | Is the business still alive? Domain, SSL, site activity, socials |
-| `scripts/scrape_site.py` | Pull text, links and images off an old site |
-| `scripts/shoot.py` | Desktop + mobile full-page screenshots, overflow and console check, scroll video |
-| `scripts/before_after.py` | Side-by-side BEFORE / AFTER image |
-| `scripts/pitch_card.py` | Owner-facing pitch card (desktop + phone, old vs new, Thai or English labels) |
+| `.claude/skills/website-rebuilder/SKILL.md` | The workflow: find, verify, collect facts, build, check, pitch |
+| `templates/prospect.template.json` | The evidence record for one prospect |
+| `scripts/score_sites.py` | Score URLs for how outdated they look |
+| `scripts/alive_check.py` | Domain, certificate and social signals for a site |
+| `scripts/scrape_site.py` | Read the text, links and image list of an existing site |
+| `scripts/validate.py` | Gate: every claim sourced and dated, nothing invented in the demo |
+| `scripts/shoot.py` | Desktop and mobile screenshots plus page checks, scroll video |
+| `scripts/pitch_card.py` | The pitch card (workflow A or B, chosen from the prospect record) |
+| `scripts/companies_house.py` | Optional company lookup (needs a free API key) |
+| `branding.json` | Agency name, card colour and labels. Override in `branding.local.json` |
+| `examples/brackenfold-roofing/` | A fictional roofer used as the end-to-end test |
 
-## Good manners
+## Privacy and conduct
 
-- Testimonials and ratings you could not verify stay marked as samples until the owner gives you real ones.
-- Only show a business's old website publicly (ads, posts) with their permission.
-- Preview sites you deploy should be `noindex` so they don't compete with the business in Google.
+- Real prospect data lives in `prospects/`, which is git-ignored. Do not commit it.
+- No invented testimonials, prices, ratings, qualifications or results. Unconfirmed items are visibly marked placeholders.
+- Do not reuse a business's photos or logo without permission.
+- A `noindex` tag is not privacy. Share demos only with the owner, behind a password where you host them, and only after you decide to.
+
+## Optional: Companies House
+
+Set `COMPANIES_HOUSE_API_KEY` (free from the Companies House developer hub) to enable `scripts/companies_house.py`. Nothing else depends on it.
 
 ## Credits
 
-Made by [Jonny West](https://www.instagram.com/officialjonnywest/) / The AI CEOs. Design approach inspired by Albert Olgaard's free Claude skills.
-
-MIT licence. See `LICENSE`.
+Original skill by [Jonny West](https://www.instagram.com/officialjonnywest/) / The AI CEOs. MIT licence, see `LICENSE`.

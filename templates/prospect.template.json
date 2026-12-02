@@ -1,0 +1,35 @@
+{
+  "fictional": false,
+  "business": {"name": "", "trading_names": [], "sector": "", "location": ""},
+  "operating": {
+    "status": "unclear",
+    "evidence": [
+      {"claim": "What you saw that shows they are trading now", "source_url": "", "verified_on": "YYYY-MM-DD", "confidence": "unconfirmed"}
+    ]
+  },
+  "website": {
+    "status": "unknown",
+    "url": null,
+    "verified_on": "YYYY-MM-DD",
+    "summary": "One sentence: what state the website is in, or how you established there is none.",
+    "issues": ["Specific problem you observed on the current site"],
+    "searches": [
+      {"query": "\"Business name\" town", "result": "What came back", "date": "YYYY-MM-DD"},
+      {"query": "\"phone number\"", "result": "", "date": "YYYY-MM-DD"},
+      {"query": "Website links on Google, Facebook and directory profiles", "result": "", "date": "YYYY-MM-DD"}
+    ]
+  },
+  "presence": [
+    {"type": "Google Business Profile", "summary": "Factual one-liner", "source_url": "", "verified_on": "YYYY-MM-DD", "confidence": "unconfirmed"}
+  ],
+  "opportunity": {
+    "customer_action": "The one thing a visitor should be able to do",
+    "why_it_matters": "Why that is worth money to this business",
+    "demand_signals": [
+      {"claim": "Evidence they want more enquiries or bookings", "source_url": "", "verified_on": "YYYY-MM-DD", "confidence": "unconfirmed"}
+    ]
+  },
+  "facts": [
+    {"key": "phone", "value": "", "source_url": "", "verified_on": "YYYY-MM-DD", "confidence": "unconfirmed"}
+  ]
+}
