@@ -112,7 +112,7 @@ def check_site(p, site):
         for ph in set(re.findall(r'(?:\+44\s?\d|\b0\d)(?:\s?\d){8,9}(?!\d)', everything)):
             d = digits(ph).lstrip('0'); d = d[2:] if d.startswith('44') else d
             if d not in fact_digits: errors.append(f'{name}: phone number {ph.strip()!r} is not a verified fact')
-        for em in set(re.findall(r'[\w.+-]+@[\w-]+\.[\w.-]+', everything)):
+        for em in set(re.findall(r'[\w.+-]+@[\w-]+\.[a-zA-Z][\w.-]*', everything)):
             if em.lower() not in values: errors.append(f'{name}: email {em!r} is not a verified fact')
         for pat, what in [(r'£\s?\d[\d,.]*', 'price'), (r'(?:since|established|est\.?)\s+(?:in\s+)?(?:19|20)\d\d', 'founding year'),
                           (r'\b\d+\+?\s+years', 'years claim'), (r'\b\d[\d,]*\+?\s+(?:jobs|projects|customers|clients|roofs|homes)', 'volume claim'),
